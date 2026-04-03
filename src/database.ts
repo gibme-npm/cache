@@ -109,6 +109,8 @@ export class DatabaseCache extends Cache {
      * Closes the database connection and halts the check interval
      */
     public async disconnect (): Promise<void> {
+        this.checkTimer.destroy();
+
         return this.client.close();
     }
 

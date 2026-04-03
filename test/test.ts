@@ -19,16 +19,16 @@
 // SOFTWARE.
 
 import * as assert from 'assert';
-import { describe, it } from 'mocha';
+import { describe, it, before, after } from 'node:test';
 import { Redis, Memory, Database } from '../src';
 
 const engines = [Memory, Redis, Database];
 
 for (const Engine of engines) {
-    describe(Engine.type, async function () {
+    describe(Engine.type, async () => {
         const storage = new Engine();
 
-        before(async function () {
+        before(async () => {
             try {
                 await storage.connect();
 
@@ -36,16 +36,22 @@ for (const Engine of engines) {
             } catch {}
         });
 
+        after(async () => {
+            try {
+                await storage.disconnect();
+            } catch {}
+        });
+
         const test = <Key = any, Value = any>(key: Key, value: Value) => {
-            after(async function () {
+            after(async () => {
                 if (storage.isReady) {
                     await storage.clear();
                 }
             });
 
-            it('Set', async function () {
+            it('Set', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 await storage.set(key, value);
@@ -53,17 +59,17 @@ for (const Engine of engines) {
                 assert.equal(await storage.includes(key), true);
             });
 
-            it('Includes', async function () {
+            it('Includes', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 assert.equal(await storage.includes(key), true);
             });
 
-            it('Get', async function () {
+            it('Get', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 const data = await storage.get(key);
@@ -71,9 +77,9 @@ for (const Engine of engines) {
                 assert.deepEqual(data, value);
             });
 
-            it('Keys', async function () {
+            it('Keys', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 const keys = [key];
@@ -83,9 +89,9 @@ for (const Engine of engines) {
                 assert.deepEqual(keys, _keys);
             });
 
-            it('List', async function () {
+            it('List', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 const records = new Map<Key, Value>();
@@ -97,9 +103,9 @@ for (const Engine of engines) {
                 assert.deepEqual(records, _records);
             });
 
-            it('Remove', async function () {
+            it('Remove', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 await storage.del('test');
@@ -107,9 +113,9 @@ for (const Engine of engines) {
                 assert.equal(await storage.includes('test'), false);
             });
 
-            it('Clear', async function () {
+            it('Clear', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 await storage.clear();
@@ -117,9 +123,9 @@ for (const Engine of engines) {
                 assert.equal(await storage.includes(key), false);
             });
 
-            it('MSet', async function () {
+            it('MSet', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 await storage.mset<Value, Key>([key], [value]);
@@ -127,9 +133,9 @@ for (const Engine of engines) {
                 assert.equal(await storage.includes(key), true);
             });
 
-            it('MDel', async function () {
+            it('MDel', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 await storage.mdel<Key>([key]);
@@ -137,9 +143,9 @@ for (const Engine of engines) {
                 assert.equal(await storage.includes(key), false);
             });
 
-            it('Take', async function () {
+            it('Take', { skip: false }, async (t) => {
                 if (!storage.isReady) {
-                    this.skip();
+                    return t.skip('storage not ready');
                 }
 
                 await storage.set(key, value);
@@ -151,26 +157,26 @@ for (const Engine of engines) {
             });
         };
 
-        describe('Simple Keys', async function () {
+        describe('Simple Keys', async () => {
             const key = 'test_key';
 
-            describe('Simple Values', async function () {
+            describe('Simple Values', async () => {
                 test(key, true);
             });
 
-            describe('Complex Values', async function () {
+            describe('Complex Values', async () => {
                 test(key, { value: true, value1: 9, value3: 9.4, value4: 'test' });
             });
         });
 
-        describe('Complex Keys', async function () {
+        describe('Complex Keys', async () => {
             const key = { key: 'test' };
 
-            describe('Simple Values', async function () {
+            describe('Simple Values', async () => {
                 test(key, true);
             });
 
-            describe('Complex Values', async function () {
+            describe('Complex Values', async () => {
                 test(key, { value: true, value1: 9, value3: 9.4, value4: 'test' });
             });
         });
