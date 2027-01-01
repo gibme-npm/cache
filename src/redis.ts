@@ -23,7 +23,7 @@ import Cache from './cache';
 import { config } from 'dotenv';
 export { Cache };
 
-config();
+config({ quiet: true });
 
 export class Redis extends Cache {
     public readonly client = createClient();
